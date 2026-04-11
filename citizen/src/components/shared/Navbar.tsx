@@ -1,0 +1,202 @@
+"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useEffect, useRef } from "react";
+import { Home, CalendarCheck, MapPin, LogIn, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const navLinks = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/appointments", label: "Schedule Vaccination", icon: CalendarCheck },
+  { href: "/centers", label: "Find Centers", icon: MapPin },
+];
+
+const headerLogos = [
+  { src: "/header-img/logo_1.svg", alt: "Logo 1" },
+  { src: "/header-img/logo_2.png", alt: "Logo 2" },
+  { src: "/header-img/logo_3.png", alt: "Logo 3" },
+];
+
+const TOP_BAR_H = 56;
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState<{ fullName: string; email: string } | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handler, { passive: true });
+    return () => window.removeEventListener("scroll", handler);
+  }, []);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("vaxcare_user") ?? sessionStorage.getItem("vaxcare_user");
+    setUser(stored ? JSON.parse(stored) : null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node))
+        setDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("vaxcare_user");
+    sessionStorage.removeItem("vaxcare_user");
+    setUser(null);
+    setDropdownOpen(false);
+    setOpen(false);
+    router.push("/login");
+  };
+
+  const glass = {
+    background: "rgba(255,255,255,0.72)",
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
+  } as React.CSSProperties;
+
+  return (
+    <>
+      <div style={{ height: TOP_BAR_H + 72 }} />
+
+      <header className="fixed top-0 left-0 right-0 z-50">
+        {/* Top bar */}
+        <div
+          className="w-full transition-transform duration-500 ease-in-out"
+          style={{ ...glass, height: TOP_BAR_H, transform: scrolled ? `translateY(-${TOP_BAR_H}px)` : "translateY(0px)" }}
+        >
+          <div className="grid grid-cols-3 items-center h-full px-6 max-w-6xl mx-auto">
+            {headerLogos.map(({ src, alt }, i) => (
+              <div key={alt} className={cn("flex", i === 0 && "justify-start", i === 1 && "justify-center", i === 2 && "justify-end")}>
+                <div className="relative h-10 w-24">
+                  <Image src={src} alt={alt} fill sizes="96px" className="object-contain" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Main navbar */}
+        <nav
+          className="w-full px-6 py-5 transition-transform duration-500 ease-in-out"
+          style={{
+            ...glass,
+            transform: scrolled ? `translateY(-${TOP_BAR_H}px)` : "translateY(0px)",
+            boxShadow: scrolled ? "0 4px 32px rgba(0,0,0,0.10)" : "0 2px 12px rgba(0,0,0,0.06)",
+          }}
+        >
+          <div className="max-w-6xl mx-auto flex items-center justify-between">
+            {/* Brand */}
+            <Link href="/" className="flex items-center gap-3 shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xl">V</div>
+              <span className="font-bold text-2xl text-gray-800">VaxEPI</span>
+            </Link>
+
+            {/* Desktop nav */}
+            <div className="hidden md:flex items-center gap-1">
+              {navLinks.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "flex items-center gap-2 px-5 py-2.5 rounded-lg text-lg font-medium transition-colors duration-200",
+                    pathname === href ? "text-blue-700 bg-blue-50/80" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
+                  )}
+                >
+                  <Icon size={18} />
+                  {label}
+                </Link>
+              ))}
+
+              {user ? (
+                <div className="relative ml-2" ref={dropdownRef}>
+                  <button
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80 transition-colors"
+                  >
+                    <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
+                      {user.fullName?.[0]?.toUpperCase() ?? "U"}
+                    </div>
+                    <span className="text-base">{user.fullName || "Account"}</span>
+                  </button>
+                  {dropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-44 rounded-xl shadow-lg border border-gray-100 bg-white py-1 z-50">
+                      <Link href="/dashboard" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-base text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                        <LayoutDashboard size={17} /> Dashboard
+                      </Link>
+                      <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-base text-red-500 hover:bg-red-50">
+                        <LogOut size={17} /> Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className={cn(
+                    "flex items-center gap-2 px-5 py-2.5 rounded-lg text-lg font-medium transition-colors duration-200 ml-2",
+                    pathname === "/login" ? "text-blue-700 bg-blue-50/80" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
+                  )}
+                >
+                  <LogIn size={18} /> Login
+                </Link>
+              )}
+            </div>
+
+            {/* Mobile toggle */}
+            <button
+              className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-white/40 transition-colors"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+            >
+              {open ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+
+          {/* Mobile menu */}
+          {open && (
+            <div className="md:hidden mt-3 border-t border-white/40 pt-3 flex flex-col gap-1">
+              {navLinks.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200",
+                    pathname === href ? "text-blue-700 bg-blue-50/80" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
+                  )}
+                >
+                  <Icon size={16} />
+                  {label}
+                </Link>
+              ))}
+              {user ? (
+                <>
+                  <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80">
+                    <LayoutDashboard size={16} /> Dashboard
+                  </Link>
+                  <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50">
+                    <LogOut size={16} /> Logout
+                  </button>
+                </>
+              ) : (
+                <Link href="/login" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80">
+                  <LogIn size={16} /> Login
+                </Link>
+              )}
+            </div>
+          )}
+        </nav>
+      </header>
+    </>
+  );
+}
