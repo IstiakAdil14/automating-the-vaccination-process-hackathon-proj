@@ -98,6 +98,18 @@ export interface Event {
   ctaHref: string;
 }
 
+export interface NewsArticle {
+  id: string;
+  category: "Research" | "Policy" | "Outbreak" | "Innovation" | "Global" | "Bangladesh";
+  title: string;
+  excerpt: string;
+  source: string;
+  date: string;
+  readTime: string;
+  image: string;
+  featured?: boolean;
+}
+
 export interface FamilyMember {
   id: string;
   label: string;       // "Member 1" — no real names

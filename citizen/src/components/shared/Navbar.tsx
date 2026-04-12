@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { Home, CalendarCheck, MapPin, LogIn, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -27,6 +28,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState<{ fullName: string; email: string } | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,12 +52,15 @@ export default function Navbar() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("vaxcare_user");
-    sessionStorage.removeItem("vaxcare_user");
-    setUser(null);
+    setLoggingOut(true);
     setDropdownOpen(false);
     setOpen(false);
-    router.push("/login");
+    setTimeout(() => {
+      localStorage.removeItem("vaxcare_user");
+      sessionStorage.removeItem("vaxcare_user");
+      setUser(null);
+      router.push("/login");
+    }, 2400);
   };
 
   const glass = {
@@ -66,6 +71,7 @@ export default function Navbar() {
 
   return (
     <>
+      <AuthLoadingOverlay variant="logout" visible={loggingOut} />
       <div style={{ height: TOP_BAR_H + 72 }} />
 
       <header className="fixed top-0 left-0 right-0 z-50">

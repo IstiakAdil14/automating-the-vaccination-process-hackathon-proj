@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Syringe, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle, Shield, Globe, ArrowLeft, IdCard, FileText } from "lucide-react";
+import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
 import { t, Lang } from "@/lib/i18n";
 
 const DIVISIONS: Record<string, string[]> = {
@@ -32,6 +33,7 @@ export default function RegisterPage() {
 
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
 
   // Step 1 — Identity
@@ -181,7 +183,8 @@ export default function RegisterPage() {
   const handlePasswordConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPw) { setError(T.passwordMismatch); return; }
-    window.location.href = "/login";
+    setRedirecting(true);
+    setTimeout(() => { window.location.href = "/login"; }, 2400);
   };
 
   const handleResend = async () => {
@@ -192,7 +195,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 mesh-bg">
+    <>
+      <AuthLoadingOverlay variant="signup" visible={redirecting} />
+      <div className="min-h-screen flex items-center justify-center p-6 mesh-bg">
       <div className="w-full max-w-lg animate-scale-in">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -490,5 +495,6 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
+    </>
   );
 }

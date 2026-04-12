@@ -12,7 +12,7 @@ interface StatsBarProps {
 export default function StatsBar({ stats }: StatsBarProps) {
   return (
     <section
-      className="py-16"
+      className="py-10"
       style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", background: "var(--surface)" }}
     >
       <div className="max-w-6xl mx-auto px-6">

@@ -7,7 +7,7 @@ const AVATAR_COLORS = ["#4f46e5", "#10b981", "#f59e0b", "#8b5cf6"];
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center pt-6 pb-16 overflow-hidden">
+    <section className="relative min-h-screen flex items-center pt-0 pb-0 overflow-hidden">
       {/* Orbs */}
       <div className="absolute top-20 left-1/4 w-96 h-96 rounded-full pointer-events-none"
         style={{ background: "radial-gradient(circle, rgba(79,70,229,0.12) 0%, transparent 70%)", filter: "blur(40px)" }} />

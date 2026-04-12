@@ -164,9 +164,17 @@ body {
 .delay-800 { animation-delay: 0.8s; }
 
 /* ── Scrollbar ── */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); border-radius: 99px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+  border-radius: 99px;
+  border: 1.5px solid var(--bg-secondary);
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #818cf8 0%, #6366f1 100%); }
+::-webkit-scrollbar-corner { background: transparent; }
+/* Firefox */
+* { scrollbar-width: thin; scrollbar-color: #6366f1 var(--bg-secondary); }
 
 /* ── Focus ── */
 :focus-visible:not(.outline-none) {

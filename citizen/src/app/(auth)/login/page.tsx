@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Syringe, Mail, Lock, Eye, EyeOff, ArrowRight, Globe, IdCard, CheckCircle, ShieldCheck, Zap, Users } from "lucide-react";
+import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
 import { t, Lang } from "@/lib/i18n";
 
 const STATS = [
@@ -27,6 +28,7 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
   const [lockedUntil, setLockedUntil] = useState<Date | null>(null);
 
@@ -59,7 +61,8 @@ export default function LoginPage() {
       if (rememberMe) localStorage.setItem("vaxcare_user", JSON.stringify(data.user));
       else sessionStorage.setItem("vaxcare_user", JSON.stringify(data.user));
 
-      window.location.href = "/dashboard";
+      setRedirecting(true);
+      setTimeout(() => { window.location.href = "/dashboard"; }, 2400);
     } finally {
       setLoading(false);
     }
@@ -68,7 +71,9 @@ export default function LoginPage() {
   const isLocked = lockedUntil && new Date() < lockedUntil;
 
   return (
-    <div className="min-h-screen flex mesh-bg overflow-hidden" style={{ height: "100vh" }}>
+    <>
+      <AuthLoadingOverlay variant="login" visible={redirecting} />
+      <div className="min-h-screen flex mesh-bg overflow-hidden" style={{ height: "100vh" }}>
 
       {/* ── Left panel ── */}
       <div className="hidden lg:flex flex-col w-[52%] relative overflow-hidden"
@@ -316,5 +321,6 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

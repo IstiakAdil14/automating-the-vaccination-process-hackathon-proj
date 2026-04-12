@@ -15,7 +15,7 @@ interface Props { programs: Program[] }
 
 export default function VaccinationPrograms({ programs }: Props) {
   return (
-    <section className="py-24" style={{ background: "var(--surface)" }}>
+    <section className="py-16" style={{ background: "var(--surface)" }}>
       <div className="max-w-6xl mx-auto px-6">
 
         {/* Header */}

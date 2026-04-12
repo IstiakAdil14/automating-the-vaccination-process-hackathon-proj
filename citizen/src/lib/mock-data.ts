@@ -1,7 +1,7 @@
 import type {
   Feature, Stat, Step, Testimonial, TrustBadge,
   HomeStats, Appointment, Reminder, Event, FamilyMember,
-  Program, Action, InfoCard,
+  Program, Action, InfoCard, NewsArticle,
 } from "@/types/home";
 
 // ─── Landing page data ────────────────────────────────────────────────────────
@@ -184,6 +184,80 @@ export const events: Event[] = [
     status: "ongoing",
     ctaLabel: "Book Slot",
     ctaHref: "/appointments",
+  },
+];
+
+export const vaccinationNews: NewsArticle[] = [
+  {
+    id: "n1",
+    category: "Bangladesh",
+    title: "Bangladesh Achieves 78% EPI Coverage in Q1 2025 — WHO Commends Progress",
+    excerpt: "The Expanded Programme on Immunization has reached a record 78% national coverage rate in the first quarter of 2025, with rural districts showing the highest improvement in a decade.",
+    source: "WHO Bangladesh",
+    date: "Apr 20, 2025",
+    readTime: "4 min read",
+    image: "https://images.unsplash.com/photo-1584515933487-779824d29309?w=800&q=80",
+    featured: true,
+  },
+  {
+    id: "n2",
+    category: "Research",
+    title: "New mRNA Malaria Vaccine Shows 77% Efficacy in Phase III Trials",
+    excerpt: "Oxford University and Serum Institute report breakthrough results for the R21/Matrix-M malaria vaccine, potentially transforming immunization in tropical regions including South Asia.",
+    source: "The Lancet",
+    date: "Apr 18, 2025",
+    readTime: "6 min read",
+    image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&q=80",
+  },
+  {
+    id: "n3",
+    category: "Policy",
+    title: "GAVI Commits $1.2B to Expand Vaccine Access Across South Asia Through 2027",
+    excerpt: "The Vaccine Alliance announces a major funding commitment targeting HPV, pneumococcal, and rotavirus vaccines for low-income countries, with Bangladesh among priority recipients.",
+    source: "GAVI Alliance",
+    date: "Apr 15, 2025",
+    readTime: "3 min read",
+    image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&q=80",
+  },
+  {
+    id: "n4",
+    category: "Outbreak",
+    title: "Cholera Outbreak in Cox's Bazar: Oral Vaccine Distribution Reaches 200,000 Residents",
+    excerpt: "IEDCR and UNICEF have jointly deployed oral cholera vaccines across 12 camps in Cox's Bazar following a surge in cases. Door-to-door vaccination teams are operational.",
+    source: "IEDCR Bangladesh",
+    date: "Apr 12, 2025",
+    readTime: "5 min read",
+    image: "https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=800&q=80",
+  },
+  {
+    id: "n5",
+    category: "Innovation",
+    title: "AI-Powered Cold Chain Monitoring Cuts Vaccine Wastage by 34% in Pilot Districts",
+    excerpt: "A DGHS pilot using IoT sensors and machine learning to monitor vaccine storage temperatures has reduced spoilage significantly across 8 districts, with nationwide rollout planned.",
+    source: "DGHS Bangladesh",
+    date: "Apr 9, 2025",
+    readTime: "4 min read",
+    image: "https://images.unsplash.com/photo-1631815588090-d4bfec5b1ccb?w=800&q=80",
+  },
+  {
+    id: "n6",
+    category: "Global",
+    title: "WHO Declares Polio Eradication in Southeast Asia Region — Bangladesh Certified",
+    excerpt: "The World Health Organization has officially certified the Southeast Asia region as polio-free, with Bangladesh maintaining zero wild poliovirus cases for over 5 consecutive years.",
+    source: "WHO SEARO",
+    date: "Apr 5, 2025",
+    readTime: "3 min read",
+    image: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?w=800&q=80",
+  },
+  {
+    id: "n7",
+    category: "Research",
+    title: "Dengue Vaccine Efficacy Study: Sanofi's Dengvaxia Shows Promise for Pre-Immune Adults",
+    excerpt: "New clinical data supports targeted dengue vaccination for seropositive adults in endemic regions. Bangladesh's IEDCR is evaluating a national dengue immunization strategy.",
+    source: "IEDCR / Sanofi",
+    date: "Apr 2, 2025",
+    readTime: "5 min read",
+    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80",
   },
 ];
 
