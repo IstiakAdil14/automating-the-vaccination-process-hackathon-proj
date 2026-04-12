@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import ChatbotWidget from "@/components/home/ChatbotWidget";
 
 export const metadata: Metadata = {
   title: "VaxCare — Smart Vaccination Platform",
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="noise-overlay mesh-bg">
         {children}
+        <ChatbotWidget />
       </body>
     </html>
   );

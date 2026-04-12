@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function FindCentersPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Navbar />
-      <main style={{ flex: 1 }}>
+      <main style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <FindCentersClient />
       </main>
       <Footer />

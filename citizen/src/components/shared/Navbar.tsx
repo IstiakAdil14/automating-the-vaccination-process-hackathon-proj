@@ -2,15 +2,33 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
-import { Home, CalendarCheck, MapPin, LogIn, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Home, MapPin, LogIn, Menu, X, LogOut, LayoutDashboard, BookOpen, HeadphonesIcon, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/appointments", label: "Schedule Vaccination", icon: CalendarCheck },
   { href: "/centers", label: "Find Centers", icon: MapPin },
+];
+
+const dropdownMenus = [
+  {
+    label: "Health Guide",
+    icon: BookOpen,
+    items: [
+      { href: "/health-guide/emergency-info", label: "Emergency Info" },
+      { href: "/health-guide/vaccine-checker", label: "Vaccine Checker" },
+    ],
+  },
+  {
+    label: "Support",
+    icon: HeadphonesIcon,
+    items: [
+      { href: "/support/about", label: "About" },
+      { href: "/support/faq", label: "FAQ" },
+    ],
+  },
 ];
 
 const headerLogos = [
@@ -27,9 +45,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState<{ fullName: string; email: string } | null>(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 10);
@@ -42,18 +59,9 @@ export default function Navbar() {
     setUser(stored ? JSON.parse(stored) : null);
   }, [pathname]);
 
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node))
-        setDropdownOpen(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
-
   const handleLogout = () => {
     setLoggingOut(true);
-    setDropdownOpen(false);
+    setOpenMenu(null);
     setOpen(false);
     setTimeout(() => {
       localStorage.removeItem("vaxcare_user");
@@ -123,20 +131,55 @@ export default function Navbar() {
                 </Link>
               ))}
 
-              {user ? (
-                <div className="relative ml-2" ref={dropdownRef}>
+              {dropdownMenus.map(({ label, icon: Icon, items }) => (
+                <div
+                  key={label}
+                  className="relative"
+                  onMouseEnter={() => setOpenMenu(label)}
+                  onMouseLeave={() => setOpenMenu(null)}
+                >
                   <button
-                    onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80 transition-colors"
+                    className={cn(
+                      "flex items-center gap-2 px-5 py-2.5 rounded-lg text-lg font-medium transition-colors duration-200",
+                      openMenu === label ? "text-blue-700 bg-blue-50/80" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
+                    )}
                   >
+                    <Icon size={18} />
+                    {label}
+                    <ChevronDown size={15} className={cn("transition-transform duration-200", openMenu === label && "rotate-180")} />
+                  </button>
+                  {openMenu === label && (
+                    <div className="absolute top-full left-0 w-44 rounded-xl shadow-lg border border-gray-100 bg-white py-1 z-50">
+                      {items.map(({ href, label: itemLabel }) => (
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={() => setOpenMenu(null)}
+                          className="block px-4 py-2.5 text-base text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          {itemLabel}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {user ? (
+                <div
+                  className="relative ml-2"
+                  onMouseEnter={() => setOpenMenu("profile")}
+                  onMouseLeave={() => setOpenMenu(null)}
+                >
+                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80 transition-colors">
                     <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
                       {user.fullName?.[0]?.toUpperCase() ?? "U"}
                     </div>
                     <span className="text-base">{user.fullName || "Account"}</span>
                   </button>
-                  {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-44 rounded-xl shadow-lg border border-gray-100 bg-white py-1 z-50">
-                      <Link href="/dashboard" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-base text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                  {openMenu === "profile" && (
+                    <div className="absolute right-0 top-full w-44 rounded-xl shadow-lg border border-gray-100 bg-white py-1 z-50">
+                      <Link href="/dashboard" onClick={() => setOpenMenu(null)} className="flex items-center gap-2 px-4 py-2.5 text-base text-gray-700 hover:bg-blue-50 hover:text-blue-600">
                         <LayoutDashboard size={17} /> Dashboard
                       </Link>
                       <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-base text-red-500 hover:bg-red-50">
@@ -184,6 +227,32 @@ export default function Navbar() {
                   <Icon size={16} />
                   {label}
                 </Link>
+              ))}
+              {dropdownMenus.map(({ label, icon: Icon, items }) => (
+                <div key={label}>
+                  <button
+                    onClick={() => setOpenMenu(openMenu === label ? null : label)}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80 w-full"
+                  >
+                    <Icon size={16} />
+                    {label}
+                    <ChevronDown size={13} className={cn("ml-auto transition-transform", openMenu === label && "rotate-180")} />
+                  </button>
+                  {openMenu === label && (
+                    <div className="pl-8 flex flex-col gap-0.5">
+                      {items.map(({ href, label: itemLabel }) => (
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={() => { setOpen(false); setOpenMenu(null); }}
+                          className="px-4 py-2 rounded-lg text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
+                        >
+                          {itemLabel}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
               {user ? (
                 <>

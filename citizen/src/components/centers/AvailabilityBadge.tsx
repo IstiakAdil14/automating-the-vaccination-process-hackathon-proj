@@ -22,8 +22,8 @@ const config = {
 export default function AvailabilityBadge({ slots, total, size = "md" }: Props) {
   const status = getStatus(slots, total);
   const c = config[status];
-  const pad = size === "sm" ? "2px 8px" : "4px 12px";
-  const fs = size === "sm" ? "0.7rem" : "0.75rem";
+  const pad = size === "sm" ? "5px 13px" : "7px 16px";
+  const fs  = size === "sm" ? "0.95rem"  : "1.05rem";
 
   return (
     <span
