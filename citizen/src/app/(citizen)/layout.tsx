@@ -4,14 +4,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Syringe, LayoutDashboard, Calendar, QrCode, Users,
-  User, Bell, LogOut, Menu, X, ChevronRight, MapPin,
+  User, Bell, LogOut, Menu, X, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard"    },
   { href: "/appointments", icon: Calendar,         label: "Appointments" },
-  { href: "/centers",      icon: MapPin,           label: "Find Centers" },
   { href: "/vaccine-card", icon: QrCode,           label: "Vaccine Card" },
   { href: "/family",       icon: Users,            label: "Family"       },
   { href: "/profile",      icon: User,             label: "Profile"      },
@@ -114,7 +113,7 @@ export default function CitizenLayout({ children }: { children: React.ReactNode 
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto">
+        <main className="flex-1 p-6 overflow-auto">
           {children}
         </main>
       </div>

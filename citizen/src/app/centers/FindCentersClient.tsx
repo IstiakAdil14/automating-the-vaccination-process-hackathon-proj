@@ -268,7 +268,7 @@ export default function FindCentersClient() {
   );
 
   return (
-    <div style={{ height: "calc(100vh - 80px)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div style={{ height: "calc(100vh - 128px)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       {/* ── Top bar ── */}
       <div style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
