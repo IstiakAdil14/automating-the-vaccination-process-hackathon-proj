@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Syringe, LayoutDashboard, Calendar, QrCode, Users,
-  User, Bell, LogOut, Menu, X, ChevronRight,
+  User, LogOut, ChevronRight, MoreHorizontal, Shield,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
+import BottomNav from "@/components/shared/BottomNav";
+import { clearSession } from "@/lib/logout";
 
 const navItems = [
   { href: "/dashboard",    icon: LayoutDashboard, label: "Dashboard"    },
@@ -20,14 +23,58 @@ export default function CitizenLayout({ children }: { children: React.ReactNode 
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [authed, setAuthed] = useState(false);
+  const [user, setUser] = useState<{ fullName: string; email: string } | null>(null);
+
+  // Guard: redirect to login if no session exists
+  useEffect(() => {
+    const raw =
+      localStorage.getItem("vaxcare_user") ??
+      sessionStorage.getItem("vaxcare_user");
+    if (!raw) {
+      // Still might have a valid httpOnly cookie — do a lightweight auth check
+      fetch("/api/profile", { method: "HEAD" }).then((r) => {
+        if (r.status === 401) router.replace("/login");
+        else setAuthed(true);
+      }).catch(() => router.replace("/login"));
+      return;
+    }
+    try { setUser(JSON.parse(raw)); } catch {}
+    setAuthed(true);
+  }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("vaxcare_user");
-    sessionStorage.removeItem("vaxcare_user");
-    router.push("/login");
+    setLoggingOut(true);
+    setTimeout(() => { clearSession(); }, 1500);
   };
 
+  const mobileNavItems = [
+    { href: "/dashboard",    icon: LayoutDashboard, label: "Home"    },
+    { href: "/appointments", icon: Calendar,        label: "Book"    },
+    { href: "/family",       icon: Users,           label: "Family"  },
+    {
+      icon: Shield,
+      label: "Records",
+      children: [
+        { href: "/vaccine-card", label: "Vaccine Card", icon: QrCode },
+      ],
+    },
+    {
+      icon: MoreHorizontal,
+      label: "More",
+      children: [
+        { href: "/profile", label: "Profile", icon: User },
+        { label: "Logout", icon: LogOut, onAction: handleLogout, danger: true as const },
+      ],
+    },
+  ];
+
   return (
+    <>
+    {!authed ? null : (
+    <>
+    <AuthLoadingOverlay variant="logout" visible={loggingOut} />
     <div className="min-h-screen flex">
       {/* Sidebar */}
       <aside
@@ -74,10 +121,12 @@ export default function CitizenLayout({ children }: { children: React.ReactNode 
         {/* User */}
         <div className="px-3 py-4" style={{ borderTop: "1px solid var(--border)" }}>
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl mb-1" style={{ background: "var(--accent-subtle)" }}>
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-base font-bold text-white" style={{ background: "var(--accent)" }}>JD</div>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-base font-bold text-white" style={{ background: "var(--accent)" }}>
+              {user?.fullName?.charAt(0).toUpperCase() ?? "?"}
+            </div>
             <div className="flex-1 min-w-0">
-              <p className="text-base font-semibold truncate" style={{ color: "var(--text-primary)" }}>John Doe</p>
-              <p className="text-sm truncate" style={{ color: "var(--text-muted)" }}>john@example.com</p>
+              <p className="text-base font-semibold truncate" style={{ color: "var(--text-primary)" }}>{user?.fullName ?? ""}</p>
+              <p className="text-sm truncate" style={{ color: "var(--text-muted)" }}>{user?.email ?? ""}</p>
             </div>
           </div>
           <button onClick={handleLogout} className="flex items-center gap-3 px-3 py-2 rounded-xl text-base w-full transition-colors hover:bg-red-50" style={{ color: "var(--text-muted)" }}>
@@ -92,31 +141,18 @@ export default function CitizenLayout({ children }: { children: React.ReactNode 
         <div className="fixed inset-0 z-30 bg-black/20 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
+      {/* Mobile bottom nav */}
+      <BottomNav items={mobileNavItems} />
+
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between px-6 py-4" style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)", backdropFilter: "blur(20px)" }}>
-          <button className="lg:hidden p-2 rounded-lg" style={{ color: "var(--text-secondary)" }} onClick={() => setSidebarOpen(true)}>
-            <Menu size={20} />
-          </button>
-          <div className="hidden lg:block">
-            <p className="text-sm font-medium" style={{ color: "var(--text-muted)" }}>
-              {new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
-            </p>
-          </div>
-          <div className="flex items-center gap-3 ml-auto">
-            <button className="relative p-2 rounded-xl transition-colors hover:bg-[var(--accent-subtle)]" style={{ color: "var(--text-secondary)" }}>
-              <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style={{ background: "var(--accent)" }} />
-            </button>
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white" style={{ background: "var(--accent)" }}>JD</div>
-          </div>
-        </header>
-
-        <main className="flex-1 p-6 overflow-auto">
+<main className="flex-1 p-6 overflow-auto">
           {children}
         </main>
       </div>
     </div>
+    </>
+    )}
+    </>
   );
 }

@@ -45,7 +45,7 @@ export default function VaccinationPrograms({ programs }: Props) {
 
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {programs.map((prog, i) => {
+          {programs.slice(0, 3).map((prog, i) => {
             const s = STATUS_STYLES[prog.status];
             return (
               <motion.div
@@ -98,7 +98,7 @@ export default function VaccinationPrograms({ programs }: Props) {
                   {/* CTAs */}
                   <div className="flex gap-2 pt-1">
                     <Link
-                      href="/appointments"
+                      href={`/programs/${prog.slug}`}
                       className="flex-1 text-center py-2 rounded-xl text-xs font-semibold transition-colors"
                       style={{
                         background: "var(--accent-subtle)",
@@ -123,6 +123,25 @@ export default function VaccinationPrograms({ programs }: Props) {
             );
           })}
         </div>
+
+        {/* Explore more */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }} transition={{ delay: 0.3 }}
+          className="text-center mt-12"
+        >
+          <Link
+            href="/programs"
+            className="btn-primary inline-flex items-center gap-2"
+            style={{ padding: "12px 32px", fontSize: "0.95rem" }}
+          >
+            Explore All Programs
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </Link>
+          <p className="text-sm mt-3" style={{ color: "var(--text-muted)" }}>
+            {programs.length}+ active programs nationwide
+          </p>
+        </motion.div>
       </div>
     </section>
   );

@@ -41,7 +41,7 @@ export default function ChatbotWidget() {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lg"
+            className="chatbot-trigger fixed right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lg"
             style={{ background: "var(--accent)", boxShadow: "0 8px 32px var(--accent-glow)" }}
           >
             <MessageCircle size={22} />
@@ -59,7 +59,7 @@ export default function ChatbotWidget() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 40, scale: 0.95 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed bottom-6 right-6 z-50 w-80 rounded-2xl overflow-hidden flex flex-col"
+              className="chatbot-panel fixed right-6 z-50 w-80 rounded-2xl overflow-hidden flex flex-col"
               style={{
                 background: "var(--surface-raised)",
                 border: "1px solid var(--border-strong)",

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ChatbotWidget from "@/components/home/ChatbotWidget";
+import NavigationLoader from "@/components/ui/NavigationLoader";
+import ServiceWorkerRegistrar from "@/components/ui/ServiceWorkerRegistrar";
 
 export const metadata: Metadata = {
   title: "VaxCare — Smart Vaccination Platform",
@@ -12,8 +14,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="noise-overlay mesh-bg">
+        <NavigationLoader />
         {children}
         <ChatbotWidget />
+        <ServiceWorkerRegistrar />
       </body>
     </html>
   );

@@ -1,13 +1,14 @@
 "use client";
 import { motion } from "framer-motion";
-import { Globe, Bell } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useState } from "react";
+import NotificationBell from "@/components/shared/NotificationBell";
 
 interface HeaderProps {
   unreadCount: number;
 }
 
-export default function Header({ unreadCount }: HeaderProps) {
+export default function Header({ unreadCount: _ }: HeaderProps) {
   const [lang, setLang] = useState<"EN" | "বাং">("EN");
 
   return (
@@ -40,20 +41,8 @@ export default function Header({ unreadCount }: HeaderProps) {
           {lang}
         </button>
 
-        <button
-          className="relative p-2 rounded-xl transition-colors hover:bg-[var(--accent-subtle)]"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          <Bell size={18} />
-          {unreadCount > 0 && (
-            <span
-              className="absolute top-1 right-1 w-4 h-4 rounded-full flex items-center justify-center text-white"
-              style={{ background: "var(--accent)", fontSize: "9px", fontWeight: 700 }}
-            >
-              {unreadCount}
-            </span>
-          )}
-        </button>
+        {/* Live notification bell — replaces static bell */}
+        <NotificationBell />
 
         <div
           className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white"

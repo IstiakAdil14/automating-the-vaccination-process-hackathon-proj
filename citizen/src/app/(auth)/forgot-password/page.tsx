@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Syringe, Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, Shield, CheckCircle, Globe } from "lucide-react";
 import { t, Lang } from "@/lib/i18n";
+import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
 
 function passwordStrength(pw: string): 0 | 1 | 2 | 3 {
   let score = 0;
@@ -25,6 +26,7 @@ export default function ForgotPasswordPage() {
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(0);
   const [otpExpiry, setOtpExpiry] = useState(0);
@@ -135,6 +137,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
+    <>
+    <AuthLoadingOverlay variant="login" visible={redirecting} />
     <div className="min-h-screen flex items-center justify-center p-6 mesh-bg">
       <div className="w-full max-w-md animate-scale-in">
         {/* Header */}
@@ -304,13 +308,18 @@ export default function ForgotPasswordPage() {
               </div>
               <h1 className="font-bold text-2xl mb-2" style={{ color: "var(--text-primary)" }}>{T.resetSuccess}</h1>
               <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>{T.backToLogin}</p>
-              <Link href="/login" className="btn-primary justify-center" style={{ padding: "13px 32px", fontSize: "0.95rem" }}>
+              <button
+                onClick={() => { setRedirecting(true); setTimeout(() => { window.location.href = "/login"; }, 1500); }}
+                className="btn-primary justify-center"
+                style={{ padding: "13px 32px", fontSize: "0.95rem" }}
+              >
                 {T.signIn} <ArrowRight size={16} />
-              </Link>
+              </button>
             </div>
           )}
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Newspaper, Clock, ExternalLink, ChevronRight, BookOpen, TrendingUp } from "lucide-react";
+import Link from "next/link";
 import type { NewsArticle } from "@/types/home";
 
 const CATEGORY_COLORS: Record<NewsArticle["category"], { bg: string; text: string; dot: string }> = {
@@ -20,13 +22,12 @@ interface Props {
 
 export default function VaccinationNews({ articles }: Props) {
   const [activeCategory, setActiveCategory] = useState<typeof ALL_CATEGORIES[number]>("All");
-  const [expanded, setExpanded] = useState(false);
 
   const featured = articles.find((a) => a.featured)!;
   const rest = articles.filter((a) => !a.featured);
 
   const filtered = (activeCategory === "All" ? rest : rest.filter((a) => a.category === activeCategory));
-  const visible = expanded ? filtered : filtered.slice(0, 6);
+  const visible = filtered.slice(0, 6);
 
   return (
     <section className="py-20" style={{ background: "var(--bg-secondary)" }}>
@@ -105,12 +106,13 @@ export default function VaccinationNews({ articles }: Props) {
               <span className="text-xs font-semibold text-white/50 uppercase tracking-wider">
                 {featured.source}
               </span>
-              <button
+              <Link
+                href={`/news/${featured.slug}`}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 hover:scale-105"
                 style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(10px)" }}
               >
                 Read Full Story <ExternalLink size={13} />
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -157,9 +159,10 @@ export default function VaccinationNews({ articles }: Props) {
             {visible.map((article) => {
               const cat = CATEGORY_COLORS[article.category];
               return (
-                <article
+                <Link
                   key={article.id}
-                  className="group rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1.5"
+                  href={`/news/${article.slug}`}
+                  className="group rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1.5 block"
                   style={{
                     background: "var(--surface-raised)",
                     border: "1px solid var(--border)",
@@ -206,38 +209,38 @@ export default function VaccinationNews({ articles }: Props) {
 
                     <div className="flex items-center justify-between">
                       <span className="text-xs" style={{ color: "var(--text-muted)" }}>{article.date}</span>
-                      <button
+                      <span
                         className="flex items-center gap-1 text-xs font-semibold transition-all duration-200 group-hover:gap-2"
                         style={{ color: "var(--accent)" }}
                       >
                         Read more <ChevronRight size={13} />
-                      </button>
+                      </span>
                     </div>
                   </div>
-                </article>
+                </Link>
               );
             })}
           </div>
         )}
 
-        {/* Show more / less */}
-        {filtered.length > 6 && (
-          <div className="flex justify-center mt-10">
-            <button
-              onClick={() => setExpanded(!expanded)}
-              className="flex items-center gap-2 px-8 py-3 rounded-full text-sm font-semibold transition-all duration-200 hover:scale-105"
-              style={{
-                background: "var(--surface-raised)",
-                color: "var(--accent)",
-                border: "1.5px solid var(--accent)",
-                boxShadow: "0 4px 14px var(--accent-glow)",
-              }}
-            >
-              {expanded ? "Show Less" : `Show ${filtered.length - 6} More Articles`}
-              <ChevronRight size={15} className={`transition-transform duration-200 ${expanded ? "rotate-90" : ""}`} />
-            </button>
-          </div>
-        )}
+        {/* Explore all articles */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }} transition={{ delay: 0.2 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-12"
+        >
+          <Link
+            href="/news"
+            className="btn-primary inline-flex items-center gap-2"
+            style={{ padding: "12px 32px", fontSize: "0.95rem" }}
+          >
+            Explore All Articles
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </Link>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+            {articles.length}+ articles across {Object.keys(CATEGORY_COLORS).length} categories
+          </p>
+        </motion.div>
 
       </div>
     </section>

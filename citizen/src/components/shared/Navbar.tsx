@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Home, MapPin, LogIn, Menu, X, LogOut, LayoutDashboard, BookOpen, HeadphonesIcon, ChevronDown } from "lucide-react";
+import { Home, MapPin, LogIn, LogOut, LayoutDashboard, BookOpen, HeadphonesIcon, ChevronDown, AlertCircle, CheckSquare, Info, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AuthLoadingOverlay from "@/components/ui/AuthLoadingOverlay";
+import BottomNav from "@/components/shared/BottomNav";
+import { clearSession } from "@/lib/logout";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -37,12 +39,54 @@ const headerLogos = [
   { src: "/header-img/logo_3.png", alt: "Logo 3" },
 ];
 
+const mobileNavItemsGuest = [
+  { href: "/",       icon: Home,  label: "Home"    },
+  { href: "/centers", icon: MapPin, label: "Centers" },
+  {
+    icon: BookOpen,
+    label: "Health",
+    children: [
+      { href: "/health-guide/emergency-info",   label: "Emergency Info",  icon: AlertCircle   },
+      { href: "/health-guide/vaccine-checker",  label: "Vaccine Checker", icon: CheckSquare   },
+    ],
+  },
+  {
+    icon: HeadphonesIcon,
+    label: "Support",
+    children: [
+      { href: "/support/about", label: "About",  icon: Info        },
+      { href: "/support/faq",   label: "FAQ",    icon: HelpCircle  },
+    ],
+  },
+  { href: "/login", icon: LogIn, label: "Login" },
+];
+
+const mobileNavItemsUser = [
+  { href: "/",       icon: Home,            label: "Home"      },
+  { href: "/centers", icon: MapPin,         label: "Centers"   },
+  {
+    icon: BookOpen,
+    label: "Health",
+    children: [
+      { href: "/health-guide/emergency-info",   label: "Emergency Info",  icon: AlertCircle   },
+      { href: "/health-guide/vaccine-checker",  label: "Vaccine Checker", icon: CheckSquare   },
+    ],
+  },
+  {
+    icon: HeadphonesIcon,
+    label: "Support",
+    children: [
+      { href: "/support/about", label: "About", icon: Info       },
+      { href: "/support/faq",   label: "FAQ",   icon: HelpCircle },
+    ],
+  },
+  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+];
+
 const TOP_BAR_H = 56;
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState<{ fullName: string; email: string } | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -62,13 +106,7 @@ export default function Navbar() {
   const handleLogout = () => {
     setLoggingOut(true);
     setOpenMenu(null);
-    setOpen(false);
-    setTimeout(() => {
-      localStorage.removeItem("vaxcare_user");
-      sessionStorage.removeItem("vaxcare_user");
-      setUser(null);
-      router.push("/login");
-    }, 2400);
+    setTimeout(() => { clearSession(); }, 2400);
   };
 
   const glass = {
@@ -201,77 +239,12 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile toggle */}
-            <button
-              className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-white/40 transition-colors"
-              onClick={() => setOpen(!open)}
-              aria-label="Toggle menu"
-            >
-              {open ? <X size={22} /> : <Menu size={22} />}
-            </button>
           </div>
-
-          {/* Mobile menu */}
-          {open && (
-            <div className="md:hidden mt-3 border-t border-white/40 pt-3 flex flex-col gap-1">
-              {navLinks.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200",
-                    pathname === href ? "text-blue-700 bg-blue-50/80" : "text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
-                  )}
-                >
-                  <Icon size={16} />
-                  {label}
-                </Link>
-              ))}
-              {dropdownMenus.map(({ label, icon: Icon, items }) => (
-                <div key={label}>
-                  <button
-                    onClick={() => setOpenMenu(openMenu === label ? null : label)}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80 w-full"
-                  >
-                    <Icon size={16} />
-                    {label}
-                    <ChevronDown size={13} className={cn("ml-auto transition-transform", openMenu === label && "rotate-180")} />
-                  </button>
-                  {openMenu === label && (
-                    <div className="pl-8 flex flex-col gap-0.5">
-                      {items.map(({ href, label: itemLabel }) => (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={() => { setOpen(false); setOpenMenu(null); }}
-                          className="px-4 py-2 rounded-lg text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50/80"
-                        >
-                          {itemLabel}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {user ? (
-                <>
-                  <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80">
-                    <LayoutDashboard size={16} /> Dashboard
-                  </Link>
-                  <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50">
-                    <LogOut size={16} /> Logout
-                  </button>
-                </>
-              ) : (
-                <Link href="/login" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/80">
-                  <LogIn size={16} /> Login
-                </Link>
-              )}
-            </div>
-          )}
         </nav>
       </header>
+
+      {/* Mobile bottom nav — replaces hamburger */}
+      <BottomNav items={user ? mobileNavItemsUser : mobileNavItemsGuest} />
     </>
   );
 }

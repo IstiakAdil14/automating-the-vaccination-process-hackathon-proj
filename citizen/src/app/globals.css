@@ -59,6 +59,20 @@ body {
   min-height: 100vh;
 }
 
+/* ── Dropup animation ── */
+@keyframes dropup-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0)    scale(1);    }
+}
+
+/* ── Chatbot positioning (above bottom nav on mobile) ── */
+.chatbot-trigger { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+.chatbot-panel   { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+@media (min-width: 768px) {
+  .chatbot-trigger { bottom: 24px; }
+  .chatbot-panel   { bottom: 24px; }
+}
+
 /* ── Mesh gradient background ── */
 .mesh-bg {
   background-color: var(--bg);
@@ -175,6 +189,9 @@ body {
 ::-webkit-scrollbar-corner { background: transparent; }
 /* Firefox */
 * { scrollbar-width: thin; scrollbar-color: #6366f1 var(--bg-secondary); }
+
+.scrollbar-none { scrollbar-width: none !important; }
+.scrollbar-none::-webkit-scrollbar { display: none !important; }
 
 /* ── Focus ── */
 :focus-visible:not(.outline-none) {

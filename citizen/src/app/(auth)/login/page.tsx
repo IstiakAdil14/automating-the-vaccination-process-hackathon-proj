@@ -62,7 +62,7 @@ export default function LoginPage() {
       else sessionStorage.setItem("vaxcare_user", JSON.stringify(data.user));
 
       setRedirecting(true);
-      setTimeout(() => { window.location.href = "/dashboard"; }, 2400);
+      setTimeout(() => { window.location.href = "/dashboard"; }, 1500);
     } finally {
       setLoading(false);
     }

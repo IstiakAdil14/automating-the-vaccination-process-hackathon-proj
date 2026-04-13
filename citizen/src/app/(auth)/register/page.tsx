@@ -184,7 +184,7 @@ export default function RegisterPage() {
     e.preventDefault();
     if (password !== confirmPw) { setError(T.passwordMismatch); return; }
     setRedirecting(true);
-    setTimeout(() => { window.location.href = "/login"; }, 2400);
+    setTimeout(() => { window.location.href = "/login"; }, 1500);
   };
 
   const handleResend = async () => {

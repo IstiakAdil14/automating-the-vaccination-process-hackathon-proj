@@ -57,15 +57,26 @@ export async function POST(req: NextRequest) {
     user.lockedUntil = undefined;
     await user.save();
 
-    return NextResponse.json({
+    const userId = String(user._id);
+    const res = NextResponse.json({
       success: true,
       user: {
-        id: user._id,
+        id: userId,
         fullName: user.fullName,
         email: user.email,
         language: user.language,
       },
     });
+
+    res.cookies.set("vaxcare_session", userId, {
+      httpOnly: true,
+      sameSite: "lax",
+      path:     "/",
+      maxAge:   60 * 60 * 24 * 30, // 30 days
+      secure:   process.env.NODE_ENV === "production",
+    });
+
+    return res;
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "server_error" }, { status: 500 });

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Syringe, LogIn, UserPlus, LogOut } from "lucide-react";
+import { Syringe, LogIn, UserPlus, LogOut, Loader2 } from "lucide-react";
 
-type Variant = "login" | "signup" | "logout";
+type Variant = "login" | "signup" | "logout" | "page";
 
 const CONFIG = {
   login: {
@@ -25,6 +25,13 @@ const CONFIG = {
     glow: "rgba(99,102,241,0.35)",
     title: "Signing you out…",
     steps: ["Clearing session", "Securing account", "See you soon!"],
+  },
+  page: {
+    icon: Loader2,
+    color: "#4f46e5",
+    glow: "rgba(79,70,229,0.35)",
+    title: "Loading…",
+    steps: ["Fetching data", "Preparing content", "Almost there"],
   },
 };
 
@@ -59,7 +66,7 @@ export default function AuthLoadingOverlay({ variant, visible }: Props) {
     if (!visible) return;
     const id = setInterval(() => {
       setStepIdx((i) => Math.min(i + 1, cfg.steps.length - 1));
-    }, 900);
+    }, 500);
     return () => clearInterval(id);
   }, [visible]);
 
