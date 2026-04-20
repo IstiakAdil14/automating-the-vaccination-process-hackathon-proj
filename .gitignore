@@ -1,0 +1,8 @@
+# Sub-projects are separate repos — do not track here
+admin/
+citizen/
+vaccination-centers/
+
+# OS
+.DS_Store
+Thumbs.db
